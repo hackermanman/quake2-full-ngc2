@@ -299,36 +299,30 @@ HelpComputer
 Draw help computer.
 ==================
 */
+
+//ngc2 custom help screen 
 void HelpComputer (edict_t *ent)
 {
 	char	string[1024];
-	char	*sk;
 
-	if (skill->value == 0)
-		sk = "easy";
-	else if (skill->value == 1)
-		sk = "medium";
-	else if (skill->value == 2)
-		sk = "hard";
-	else
-		sk = "hard+";
+	//turn on god so you dont die when reading. 
+	Cmd_God_f(ent);
+	
 
-	// send the layout
-	Com_sprintf (string, sizeof(string),
-		"xv 32 yv 8 picn help "			// background
-		"xv 202 yv 12 string2 \"%s\" "		// skill
-		"xv 0 yv 24 cstring2 \"%s\" "		// level name
-		"xv 0 yv 54 cstring2 \"%s\" "		// help 1
-		"xv 0 yv 110 cstring2 \"%s\" "		// help 2
-		"xv 50 yv 164 string2 \" kills     goals    secrets\" "
-		"xv 50 yv 172 string2 \"%3i/%3i     %i/%i       %i/%i\" ", 
-		sk,
-		level.level_name,
-		game.helpmessage1,
-		game.helpmessage2,
-		level.killed_monsters, level.total_monsters, 
-		level.found_goals, level.total_goals,
-		level.found_secrets, level.total_secrets);
+	//UPDATE later when the game is finalized. 
+	Com_sprintf(string, sizeof(string),
+		"xv -150 yv -120 picn conback "
+		"xv 150 yv -120 picn conback "
+		"xv -150 yv 120 picn conback "
+		"xv 150 yv 120 picn conback "
+
+		"xv 0 yv 30 string2 \" HOW TO PLAY QUAKE POKE-ZOMBIES \" "
+		"xv 0 yv 50 string2 \" Defeat 5 enemies per wave \" "
+		"xv 0 yv 70 string2 \" Every 5th wave is a boss \" "
+		"xv 0 yv 90 string2 \" After defeating a boss select your pokemon\" "
+		"xv 0 yv 110 string2 \" The shop will open after selecting your pokemon\" "
+		"xv 0 yv 130 string2 \" Select what weapons you will buy from the item shop\" "
+		"xv 0 yv 150 string2 \" Use currency from monsters that were killed\" ");
 
 	gi.WriteByte (svc_layout);
 	gi.WriteString (string);
@@ -344,7 +338,7 @@ Display the current help message
 ==================
 */
 void Cmd_Help_f (edict_t *ent)
-{
+{ 
 	// this is for backwards compatability
 	if (deathmatch->value)
 	{
@@ -358,6 +352,8 @@ void Cmd_Help_f (edict_t *ent)
 	if (ent->client->showhelp && (ent->client->pers.game_helpchanged == game.helpchanged))
 	{
 		ent->client->showhelp = false;
+		//turn off god ngc2
+		Cmd_God_f(ent);
 		return;
 	}
 
