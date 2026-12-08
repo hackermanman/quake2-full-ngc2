@@ -404,6 +404,38 @@ checked each frame.  This means multi player games will have slightly
 slower noticing monsters.
 ============
 */
+
+// ngc2 friendly pokemon AI, reusing medic enemy AI for finding dead monsters, but am changing it to find live ones 
+edict_t* ally_FindLiveMonster(edict_t* self)
+{
+	edict_t* ent = NULL;
+	edict_t* best = NULL;
+
+	while ((ent = findradius(ent, self->s.origin, 1024)) != NULL)
+	{
+		if (ent == self)
+			continue;
+		if (!(ent->svflags & SVF_MONSTER))
+			continue;
+		if (ent->monsterinfo.aiflags & AI_GOOD_GUY)
+			continue;
+		if (ent->health <= 0)
+			continue;
+		if (!visible(self, ent))
+			continue;
+		if (!best)
+		{
+			best = ent;
+			continue;
+		}
+		if (ent->max_health <= best->max_health)
+			continue;
+		best = ent;
+	}
+
+	return best;
+}
+
 qboolean FindTarget (edict_t *self)
 {
 	edict_t		*client;
@@ -417,9 +449,15 @@ qboolean FindTarget (edict_t *self)
 			if (strcmp(self->goalentity->classname, "target_actor") == 0)
 				return false;
 		}
-
-		//FIXME look for monsters?
-		return false;
+		
+		//ngc2 look for monsters to atack 
+		edict_t* target = ally_FindLiveMonster(self);
+		if (target) {
+			self->enemy = target; 
+			FoundTarget(self); 
+			return true;
+		} 
+		return false;  
 	}
 
 	// if we're going to a combat point, just proceed

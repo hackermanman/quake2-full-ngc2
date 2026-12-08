@@ -914,12 +914,13 @@ vec3_t wave_spots[5] = {
 char* wave_monsters[3] = {
 		"monster_soldier",
 		"monster_infantry",
-		"monster_gunner"
+		"monster_berserk"
 };
 
 //spawn wave cmd
 void Cmd_SpawnWave_f(edict_t* ent)
 {
+	if (!ent)return;
 	edict_t* monster;
 	int i;
 
@@ -933,7 +934,15 @@ void Cmd_SpawnWave_f(edict_t* ent)
 	}
 
 	level.wave++;
-	gi.centerprintf(ent, "WAVE %i", level.wave);
+
+	//ngc2 give pokemon / grenade
+	if (level.wave == 5) {
+		Add_Ammo(&g_edicts[1], FindItem("grenades"), 1);
+		gi.centerprintf(ent, "WAVE %i : YOU HAVE A NEW POKEMON", level.wave);
+	}
+	else {
+		gi.centerprintf(ent, "WAVE %i", level.wave);
+	}
 }
 
 /*

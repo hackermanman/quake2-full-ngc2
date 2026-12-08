@@ -452,6 +452,17 @@ static void Grenade_Explode (edict_t *ent)
 	G_FreeEdict (ent);
 }
 
+void ED_CallSpawn(edict_t* ent);
+
+//ngc2 pokemon options 
+char* pokemonList[5] = {
+	"monster_soldier",
+	"monster_chick",
+	"monster_brain",
+	"monster_floater",
+	"monster_flyer",
+};
+
 static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	if (other == ent->owner)
@@ -463,24 +474,19 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 		return;
 	}
 
-	if (!other->takedamage)
-	{
-		if (ent->spawnflags & 1)
-		{
-			if (random() > 0.5)
-				gi.sound (ent, CHAN_VOICE, gi.soundindex ("weapons/hgrenb1a.wav"), 1, ATTN_NORM, 0);
-			else
-				gi.sound (ent, CHAN_VOICE, gi.soundindex ("weapons/hgrenb2a.wav"), 1, ATTN_NORM, 0);
-		}
-		else
-		{
-			gi.sound (ent, CHAN_VOICE, gi.soundindex ("weapons/grenlb1b.wav"), 1, ATTN_NORM, 0);
-		}
-		return;
-	}
+	//ngc2 spawn pokemon instead of explosion 
+	edict_t* monster = G_Spawn(); 
+	monster->classname = pokemonList[rand() % 5]; 
+	VectorCopy(ent->s.origin, monster->s.origin); 
+	monster->s.origin[2] += 30; 
+	ED_CallSpawn(monster);
 
-	ent->enemy = other;
-	Grenade_Explode (ent);
+	monster->monsterinfo.aiflags |= AI_GOOD_GUY;
+	//dont count towars level 
+	level.total_monsters--; 
+
+	//delete grenade so multipe pokemon dont spawn 
+	G_FreeEdict(ent);
 }
 
 void fire_grenade (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int speed, float timer, float damage_radius)

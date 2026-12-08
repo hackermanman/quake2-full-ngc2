@@ -876,6 +876,9 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	start[0] += right[1] * 10;
 	start[0] += right[2] * 10;
 
+	//temp god item. ngc2
+	fire_bfg(ent, start, forward, damage, 100, 1000);
+
 	fire_blaster(ent, start, forward, damage, 100, effect, hyper);
 	start[0] -= right[0] * 2;
 	start[0] -= right[1] * 2;
