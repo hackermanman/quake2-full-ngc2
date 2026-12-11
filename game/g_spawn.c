@@ -661,6 +661,17 @@ char *single_statusbar =
 "xv	50 "
 "pic 0 "
 
+//waves ngc2 
+"if 18 "
+" xv	-425 "
+" yv     -200 "
+" string2 \"Wave: \" "
+" xv	-400"
+" num 2 18 "
+"endif "
+
+" yb     -24 "
+
 // ammo
 "if 2 "
 "	xv	100 "
@@ -694,6 +705,7 @@ char *single_statusbar =
 "	stat_string 8 "
 "	yb	-50 "
 "endif "
+
 
 // timer
 "if 9 "

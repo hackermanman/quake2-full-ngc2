@@ -307,7 +307,7 @@ void HelpComputer (edict_t *ent)
 
 	//turn on god so you dont die when reading. 
 	Cmd_God_f(ent);
-	
+
 
 	//UPDATE later when the game is finalized. 
 	Com_sprintf(string, sizeof(string),
@@ -381,6 +381,9 @@ void G_SetStats (edict_t *ent)
 	//
 	ent->client->ps.stats[STAT_HEALTH_ICON] = level.pic_health;
 	ent->client->ps.stats[STAT_HEALTH] = ent->health;
+
+	//ngc2 copy health stats but for wave
+	ent->client->ps.stats[STAT_WAVE] = level.wave;
 
 	//
 	// ammo
