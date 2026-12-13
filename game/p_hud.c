@@ -385,6 +385,9 @@ void G_SetStats (edict_t *ent)
 	//ngc2 copy health stats but for wave
 	ent->client->ps.stats[STAT_WAVE] = level.wave;
 
+	//ngc2 cash
+	ent->client->ps.stats[STAT_CASH] = level.cash;
+
 	//
 	// ammo
 	//

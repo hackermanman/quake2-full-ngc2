@@ -1011,6 +1011,9 @@ typedef enum
 //wave ngc2 show to buttom of screen UI
 #define STAT_WAVE				18
 
+//same thing for cash ngc2
+#define STAT_CASH				19
+
 #define	MAX_STATS				32
 
 

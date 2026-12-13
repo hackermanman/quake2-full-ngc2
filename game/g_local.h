@@ -341,6 +341,9 @@ typedef struct
 
 	//ngc2 wave init
 	int wave;
+
+	//ngc2 cash when killing monsters (for shop) 
+	int cash; 
 } level_locals_t;
 
 

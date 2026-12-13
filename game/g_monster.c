@@ -229,6 +229,7 @@ void M_WorldEffects (edict_t *ent)
 			}
 			else if (ent->air_finished < level.time)
 			{	// drown!
+				//ngc2 note
 				if (ent->pain_debounce_time < level.time)
 				{
 					dmg = 2 + 2 * floor(level.time - ent->air_finished);

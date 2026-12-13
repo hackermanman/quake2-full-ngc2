@@ -667,8 +667,18 @@ char *single_statusbar =
 " yv     -200 "
 " string2 \"Wave: \" "
 " xv	-400"
-" num 2 18 "
+" num 3 18 "
 "endif "
+
+//cash ngc2 
+"if 19 "
+" xv	-425 "
+" yv     -175 "
+" string2 \"Cash: \" "
+" xv	-400"
+" num 4 19 "
+"endif "
+
 
 " yb     -24 "
 
