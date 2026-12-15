@@ -28,7 +28,7 @@ HOW TO PLAY
 
 SHOP PERKS (Order from left to right) 
 - HP BOOST (+300 HP) : Cost 100
-- Poison Damage : Cost 400
+- Rubber bullets : Cost 100
 - Plasma Turret - single use, activate with key E: Cost 600
 - Tripple shot : Cost 300
 - Railgun bullet : Cost 150
