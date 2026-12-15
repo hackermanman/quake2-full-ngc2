@@ -69,7 +69,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define FL_POWER_ARMOR			0x00001000	// power armor (if any) is active
 #define FL_RESPAWN				0x80000000	// used for item respawning
 
-
 #define	FRAMETIME		0.1
 
 // memory tags to allow dynamic memory to be cleaned up
@@ -876,7 +875,7 @@ typedef struct
 
 	qboolean orbPerk; // ngc2 perk that makes bullets home in on enemy 
 
-	qboolean poisonPerk; // ngc2  
+	qboolean knockbackperk; // ngc2 knockback on enemy perk
 
 } client_persistant_t;
 
@@ -1128,6 +1127,5 @@ struct edict_s
 	
 	//ngc2 cash needed to pic up item (for shop)
 	int cashCost;
-
 };
 

@@ -910,11 +910,10 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	ent->client->kick_angles[0] = -1;
 
 	//temp god item. ngc2
-	fire_bfg(ent, start, forward, damage, 100, 1000);
-	fire_bfg(ent, start, forward, damage, 100, 1000);
+	//fire_bfg(ent, start, forward, damage, 100, 1000);
+	//fire_bfg(ent, start, forward, damage, 100, 1000);
 
-
-	fire_blaster(ent, start, forward, damage, 100, effect, hyper);
+	fire_blaster(ent, start, forward, 50, 500, effect, hyper);
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);

@@ -510,9 +510,9 @@ qboolean Pickup_Ammo (edict_t *ent, edict_t *other)
 		other->health += 400;
 	}
 
-	//ngc2 poison 
+	//ngc2 bouncy bolts 
 	if (ent->cashCost > 0 && ent->item->tag == AMMO_CELLS) {
-		other->client->pers.poisonPerk = true;
+		other->client->pers.knockbackperk = true;
 		return true;
 	}
 
@@ -788,6 +788,24 @@ void Drop_PowerArmor (edict_t *ent, gitem_t *item)
 Touch_Item
 ===============
 */
+
+// ngc2 perk item names for the shop.
+char *perkName (edict_t *ent)
+{
+	if (ent->item->tag == AMMO_SHELLS)
+		return "Railgun Attachment";
+	else if (ent->item->tag == AMMO_BULLETS)
+		return "Tripple Spread Attachment";
+	else if (ent->item->tag == AMMO_ROCKETS)
+		return "Plasma Turret";
+	else if (ent->item->tag == AMMO_CELLS)
+		return "Rubber Bullets"; 
+	else if (ent->item->tag == AMMO_SLUGS)
+		return "HP Boost";
+	else
+		return "Unknown Perk";
+}
+
 void Touch_Item (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	qboolean	taken;
@@ -806,7 +824,7 @@ void Touch_Item (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf
 		if (level.time < ent->touch_debounce_time)
 			return;
 		ent->touch_debounce_time = level.time + 5.0;
-		gi.centerprintf(other, "%s costs $%i\n You have $%i", ent->item->pickup_name, ent->cashCost, level.cash);
+		gi.centerprintf(other, "%s costs $%i\n You have $%i", perkName(ent), ent->cashCost, level.cash);
 		gi.sound(other, CHAN_AUTO, gi.soundindex("misc/keytry.wav"), 1, ATTN_NORM, 0);
 		return;
 	}
@@ -820,7 +838,7 @@ void Touch_Item (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf
 		if (ent->cashCost > 0)
 		{
 			level.cash -= ent->cashCost;
-			gi.centerprintf(other, "You bought %s for $%i\n You have $%i", ent->item->pickup_name, ent->cashCost, level.cash);
+			gi.centerprintf(other, "You bought %s for $%i\n You have $%i", perkName(ent), ent->cashCost, level.cash);
 		}
 		// flash the screen
 		other->client->bonus_alpha = 0.25;	
