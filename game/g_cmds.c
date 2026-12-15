@@ -914,8 +914,55 @@ vec3_t wave_spots[5] = {
 char* wave_monsters[3] = {
 		"monster_soldier",
 		"monster_infantry",
-		"monster_berserk"
+		"monster_soldier"
 };
+
+//shop item locations ngc2 
+vec3_t perk_spots[5] = {
+	{ -211, 2391, -145 },
+	{ -211, 2312, -145 },
+	{ -211, 2239, -145 },
+	{ -211, 2159, -145 },
+	{ -211, 2104, -145 }
+};
+
+//perk item placeholders ngc2
+char* perk_items[5] = {
+	//railgun blast bullet -DONE
+	"ammo_shells",
+	//Triple spread fire bullets -DONE
+	"ammo_bullets",
+	//bfg orb -DONE
+	"ammo_rockets",
+	//Poison Damage 
+	"ammo_cells",
+	//HP boost
+	"ammo_slugs"
+};
+
+//ngc2 perk costts
+int perk_costs[5] = {
+	150,
+	300,
+	600,
+	400,
+	100
+};
+
+//ngc2 spawn perk items cmd
+void SpawnPerkItems(edict_t* ent) {
+	edict_t* perk;
+	int i;
+	for (i = 0; i < 5; i++)
+	{
+		perk = G_Spawn();
+		perk->classname = perk_items[i];
+		VectorCopy(perk_spots[i], perk->s.origin);
+		ED_CallSpawn(perk);
+
+		perk->cashCost = perk_costs[i];
+	}
+}
 
 //spawn wave cmd
 void Cmd_SpawnWave_f(edict_t* ent)
@@ -935,14 +982,52 @@ void Cmd_SpawnWave_f(edict_t* ent)
 
 	level.wave++;
 
-	//ngc2 give pokemon / grenade
+	//ngc2 give pokemon / grenade, wave 5 = unlock perk shop, wave %5 = pokemon get
 	if (level.wave == 5) {
+		gi.centerprintf(ent, "WAVE %i : YOU HAVE A NEW POKEMON\n ITEM SHOP UNLOCKED! (PERKS)", level.wave); \
+		SpawnPerkItems(&g_edicts[1]);
 		Add_Ammo(&g_edicts[1], FindItem("grenades"), 1);
+	}
+	//one pok every 5 waves 
+	else if (level.wave % 5 == 0) {
 		gi.centerprintf(ent, "WAVE %i : YOU HAVE A NEW POKEMON", level.wave);
+		Add_Ammo(&g_edicts[1], FindItem("grenades"), 1);
 	}
 	else {
 		gi.centerprintf(ent, "WAVE %i", level.wave);
 	}
+}
+
+//ngc2 give cha ching! command 
+
+void Cmd_GiveCash_f(edict_t* ent)
+{
+	level.cash += 1000; 
+}
+
+void Cmd_LoseCash_f(edict_t* ent)
+{
+	level.cash -= 1000; 
+}
+
+//ngc2 perk orb fire 
+void Cmd_Orb_f(edict_t* ent)
+{
+	vec3_t forward, start; 
+
+	if (!ent->client->pers.orbPerk) {
+		return;
+	}
+
+	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+	VectorCopy(ent->s.origin, start);
+	VectorMA(start, 64, forward, start); 
+
+	fire_bfg(ent, start, forward, 200, 1, 100);
+
+	//one time use item ngc2
+	ent->client->pers.orbPerk = false;
+
 }
 
 /*
@@ -1035,6 +1120,18 @@ void ClientCommand (edict_t *ent)
 	//ngc2 spawn wave cmd
 	else if (Q_stricmp(cmd, "spawnwave") == 0)      
 		Cmd_SpawnWave_f(ent);
+	else if (Q_stricmp(cmd, "givecash") == 0)
+		Cmd_GiveCash_f(ent);
+	else if (Q_stricmp(cmd, "losecash") == 0)
+		Cmd_LoseCash_f(ent);
+	else if (Q_stricmp(cmd, "perkrail") == 0)
+		ent->client->pers.railPerk = true;
+	else if (Q_stricmp(cmd, "perkspread") == 0)
+		ent->client->pers.trippleSpreadPerk = true;
+	else if (Q_stricmp(cmd, "perkorb") == 0)
+		ent->client->pers.orbPerk = true;
+	else if (Q_stricmp(cmd, "orbfire") == 0)
+		Cmd_Orb_f(ent);
 	else	// anything that doesn't match a command will be a chat
 		Cmd_Say_f (ent, false, true);
 }

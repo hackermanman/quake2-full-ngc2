@@ -291,6 +291,7 @@ typedef struct
 	int			num_items;
 
 	qboolean	autosaved;
+
 } game_locals_t;
 
 
@@ -840,9 +841,9 @@ typedef struct
 	int			hand;
 
 	qboolean	connected;			// a loadgame will leave valid entities that
-									// just don't have a connection yet
+	// just don't have a connection yet
 
-	// values saved and restored from edicts when changing levels
+// values saved and restored from edicts when changing levels
 	int			health;
 	int			max_health;
 	int			savedFlags;
@@ -858,8 +859,8 @@ typedef struct
 	int			max_cells;
 	int			max_slugs;
 
-	gitem_t		*weapon;
-	gitem_t		*lastweapon;
+	gitem_t* weapon;
+	gitem_t* lastweapon;
 
 	int			power_cubes;	// used for tracking the cubes in coop games
 	int			score;			// for calculating total unit score in coop games
@@ -868,6 +869,15 @@ typedef struct
 	int			helpchanged;
 
 	qboolean	spectator;			// client is a spectator
+
+	qboolean railPerk; //ngc2 perk that fires a railgun blast
+
+	qboolean trippleSpreadPerk; // ngc2 perk that fire 3 blaster shots 
+
+	qboolean orbPerk; // ngc2 perk that makes bullets home in on enemy 
+
+	qboolean poisonPerk; // ngc2  
+
 } client_persistant_t;
 
 // client data that stays across deathmatch respawns
@@ -1115,5 +1125,9 @@ struct edict_s
 	// common data blocks
 	moveinfo_t		moveinfo;
 	monsterinfo_t	monsterinfo;
+	
+	//ngc2 cash needed to pic up item (for shop)
+	int cashCost;
+
 };
 

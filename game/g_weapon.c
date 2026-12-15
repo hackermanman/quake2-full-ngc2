@@ -835,6 +835,10 @@ void bfg_think (edict_t *self)
 		if (!ent->takedamage)
 			continue;
 
+		//ngc2 dont hurt me pokemons
+		if(ent->monsterinfo.aiflags & AI_GOOD_GUY)
+			continue;
+
 		if (!(ent->svflags & SVF_MONSTER) && (!ent->client) && (strcmp(ent->classname, "misc_explobox") != 0))
 			continue;
 
@@ -920,3 +924,4 @@ void fire_bfg (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, f
 
 	gi.linkentity (bfg);
 }
+

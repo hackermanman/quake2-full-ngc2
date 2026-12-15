@@ -161,6 +161,7 @@ DeathmatchScoreboardMessage
 
 ==================
 */
+
 void DeathmatchScoreboardMessage (edict_t *ent, edict_t *killer)
 {
 	char	entry[1024];
@@ -237,7 +238,7 @@ void DeathmatchScoreboardMessage (edict_t *ent, edict_t *killer)
 
 		// send the layout
 		Com_sprintf (entry, sizeof(entry),
-			"client %i %i %i %i %i %i ",
+			"poop %i %i %i %i %i %i ",
 			x, y, sorted[i], cl->resp.score, cl->ping, (level.framenum - cl->resp.enterframe)/600);
 		j = strlen(entry);
 		if (stringlength + j > 1024)
@@ -328,7 +329,6 @@ void HelpComputer (edict_t *ent)
 	gi.WriteString (string);
 	gi.unicast (ent, true);
 }
-
 
 /*
 ==================
