@@ -69,7 +69,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define FL_POWER_ARMOR			0x00001000	// power armor (if any) is active
 #define FL_RESPAWN				0x80000000	// used for item respawning
 
-
 #define	FRAMETIME		0.1
 
 // memory tags to allow dynamic memory to be cleaned up
@@ -291,6 +290,7 @@ typedef struct
 	int			num_items;
 
 	qboolean	autosaved;
+
 } game_locals_t;
 
 
@@ -341,6 +341,9 @@ typedef struct
 
 	//ngc2 wave init
 	int wave;
+
+	//ngc2 cash when killing monsters (for shop) 
+	int cash; 
 } level_locals_t;
 
 
@@ -837,9 +840,9 @@ typedef struct
 	int			hand;
 
 	qboolean	connected;			// a loadgame will leave valid entities that
-									// just don't have a connection yet
+	// just don't have a connection yet
 
-	// values saved and restored from edicts when changing levels
+// values saved and restored from edicts when changing levels
 	int			health;
 	int			max_health;
 	int			savedFlags;
@@ -855,8 +858,8 @@ typedef struct
 	int			max_cells;
 	int			max_slugs;
 
-	gitem_t		*weapon;
-	gitem_t		*lastweapon;
+	gitem_t* weapon;
+	gitem_t* lastweapon;
 
 	int			power_cubes;	// used for tracking the cubes in coop games
 	int			score;			// for calculating total unit score in coop games
@@ -865,6 +868,15 @@ typedef struct
 	int			helpchanged;
 
 	qboolean	spectator;			// client is a spectator
+
+	qboolean railPerk; //ngc2 perk that fires a railgun blast
+
+	qboolean trippleSpreadPerk; // ngc2 perk that fire 3 blaster shots 
+
+	qboolean orbPerk; // ngc2 perk that makes bullets home in on enemy 
+
+	qboolean knockbackperk; // ngc2 knockback on enemy perk
+
 } client_persistant_t;
 
 // client data that stays across deathmatch respawns
@@ -1112,5 +1124,8 @@ struct edict_s
 	// common data blocks
 	moveinfo_t		moveinfo;
 	monsterinfo_t	monsterinfo;
+	
+	//ngc2 cash needed to pic up item (for shop)
+	int cashCost;
 };
 

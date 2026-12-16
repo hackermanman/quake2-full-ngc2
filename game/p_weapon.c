@@ -365,7 +365,6 @@ void Drop_Weapon (edict_t *ent, gitem_t *item)
 	ent->client->pers.inventory[index]--;
 }
 
-
 /*
 ================
 Weapon_Generic
@@ -376,6 +375,38 @@ A generic function to handle the basics of weapon thinking
 #define FRAME_FIRE_FIRST		(FRAME_ACTIVATE_LAST + 1)
 #define FRAME_IDLE_FIRST		(FRAME_FIRE_LAST + 1)
 #define FRAME_DEACTIVATE_FIRST	(FRAME_IDLE_LAST + 1)
+
+
+//ngc2 rail perk 
+void railPerk(edict_t* ent) {
+	vec3_t	offset, start;
+	vec3_t	forward, right;
+	AngleVectors(ent->client->v_angle, forward, right, NULL);
+	VectorSet(offset, 0, 7, ent->viewheight - 8);
+	P_ProjectSource(ent->client, ent->s.origin, offset, forward, right, start);
+
+	fire_rail(ent, start, forward, 100, 50);
+}
+
+//ngc2 tripple spread perk 
+
+void trippleSpreadPerk(edict_t* ent) {
+	vec3_t	forward, right;
+	vec3_t	offset, start;
+
+	AngleVectors(ent->client->v_angle, forward, right, NULL);
+	VectorSet(offset, 24, 8, ent->viewheight - 8);
+	P_ProjectSource(ent->client, ent->s.origin, offset, forward, right, start);
+
+	VectorScale(forward, -2, ent->client->kick_origin);
+	ent->client->kick_angles[0] = -1;
+
+	fire_blaster(ent, start, forward, 10, 1000, EF_BLASTER, false);
+	forward[1] += 0.5;
+	fire_blaster(ent, start, forward, 10, 1000, EF_BLASTER, false);
+	forward[1] -= 1.5;
+	fire_blaster(ent, start, forward, 10, 1000, EF_BLASTER, false);
+}
 
 void Weapon_Generic (edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, int *pause_frames, int *fire_frames, void (*fire)(edict_t *ent))
 {
@@ -518,6 +549,14 @@ void Weapon_Generic (edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 					gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage3.wav"), 1, ATTN_NORM, 0);
 
 				fire (ent);
+				//if active fire rail ngc2
+				if (ent->client->pers.railPerk) {
+					railPerk(ent);
+				}
+				// ngc2 tripple spread perk 
+				if( ent->client->pers.trippleSpreadPerk) {
+					trippleSpreadPerk(ent);
+				}
 				break;
 			}
 		}
@@ -870,17 +909,11 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	VectorScale (forward, -2, ent->client->kick_origin);
 	ent->client->kick_angles[0] = -1;
 
-	//ngc2 change blaster speed, fire in 3 different directions different speeds
-	fire_blaster (ent, start, forward, damage, 10, effect, hyper);
-	start[0] += right[0] * 10;
-	start[0] += right[1] * 10;
-	start[0] += right[2] * 10;
+	//temp god item. ngc2
+	//fire_bfg(ent, start, forward, damage, 100, 1000);
+	//fire_bfg(ent, start, forward, damage, 100, 1000);
 
-	fire_blaster(ent, start, forward, damage, 100, effect, hyper);
-	start[0] -= right[0] * 2;
-	start[0] -= right[1] * 2;
-	start[0] -= right[2] * 2;
-	fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+	fire_blaster(ent, start, forward, 50, 500, effect, hyper);
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
@@ -1480,6 +1513,5 @@ void Weapon_BFG (edict_t *ent)
 
 	Weapon_Generic (ent, 8, 32, 55, 58, pause_frames, fire_frames, weapon_bfg_fire);
 }
-
 
 //======================================================================

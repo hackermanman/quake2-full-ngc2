@@ -161,6 +161,7 @@ DeathmatchScoreboardMessage
 
 ==================
 */
+
 void DeathmatchScoreboardMessage (edict_t *ent, edict_t *killer)
 {
 	char	entry[1024];
@@ -237,7 +238,7 @@ void DeathmatchScoreboardMessage (edict_t *ent, edict_t *killer)
 
 		// send the layout
 		Com_sprintf (entry, sizeof(entry),
-			"client %i %i %i %i %i %i ",
+			"poop %i %i %i %i %i %i ",
 			x, y, sorted[i], cl->resp.score, cl->ping, (level.framenum - cl->resp.enterframe)/600);
 		j = strlen(entry);
 		if (stringlength + j > 1024)
@@ -303,11 +304,11 @@ Draw help computer.
 //ngc2 custom help screen 
 void HelpComputer (edict_t *ent)
 {
-	char	string[1024];
+	char	string[2048];
 
 	//turn on god so you dont die when reading. 
 	Cmd_God_f(ent);
-	
+
 
 	//UPDATE later when the game is finalized. 
 	Com_sprintf(string, sizeof(string),
@@ -316,19 +317,28 @@ void HelpComputer (edict_t *ent)
 		"xv -150 yv 120 picn conback "
 		"xv 150 yv 120 picn conback "
 
-		"xv 0 yv 30 string2 \" HOW TO PLAY QUAKE POKE-ZOMBIES \" "
-		"xv 0 yv 50 string2 \" Defeat 5 enemies per wave \" "
-		"xv 0 yv 70 string2 \" Every 5th wave is a boss \" "
-		"xv 0 yv 90 string2 \" After defeating a boss select your pokemon\" "
-		"xv 0 yv 110 string2 \" The shop will open after selecting your pokemon\" "
-		"xv 0 yv 130 string2 \" Select what weapons you will buy from the item shop\" "
-		"xv 0 yv 150 string2 \" Use currency from monsters that were killed\" ");
+		"xv -450 yv -120 picn conback "
+		"xv 450 yv -120 picn conback "
+		"xv -450 yv 120 picn conback "
+		"xv 450 yv 120 picn conback "
+
+		"xv 0 yv 0 string2 \" HOW TO PLAY QUAKE POKE-ZOMBIES \" "
+		"xv -400 yv 50 string2 \" Defeat 5 enemies to beat a wave : beat 20 waves to win \" "
+		"xv -400 yv 70 string2 \" AFTER WAVE 5 YOU WILL GET ACCESS TO: \" "
+		"xv -400 yv 90 string2 \" PERKS AND WEAPONS (shop is through the doors of the wave zone \" "
+		"xv -400 yv 110 string2 \" Use currency from monsters that were killed to buy shop items\" "
+		"xv -400 yv 130 string2 \" ONE POKEBALL every 5 waves (random)\" "
+		"xv 200 yv 50 string2 \" SHOP PERKS (Order from left to right) \" "
+		"xv 200 yv 70 string2 \" HP BOOST (+300 HP) : Cost 100\" "
+		"xv 200 yv 90 string2 \" Knockback Boost : Cost 100\" "
+		"xv 200 yv 110 string2 \" Plasma Turret - single use, activate with key E: Cost 600\" "
+		"xv 200 yv 130 string2 \" Tripple shot : Cost 300\" "
+		"xv 200 yv 150 string2 \"  Railgun bullet : Cost 150\" " );
 
 	gi.WriteByte (svc_layout);
 	gi.WriteString (string);
 	gi.unicast (ent, true);
 }
-
 
 /*
 ==================
@@ -381,6 +391,12 @@ void G_SetStats (edict_t *ent)
 	//
 	ent->client->ps.stats[STAT_HEALTH_ICON] = level.pic_health;
 	ent->client->ps.stats[STAT_HEALTH] = ent->health;
+
+	//ngc2 copy health stats but for wave
+	ent->client->ps.stats[STAT_WAVE] = level.wave;
+
+	//ngc2 cash
+	ent->client->ps.stats[STAT_CASH] = level.cash;
 
 	//
 	// ammo

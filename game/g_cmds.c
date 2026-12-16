@@ -914,12 +914,67 @@ vec3_t wave_spots[5] = {
 char* wave_monsters[3] = {
 		"monster_soldier",
 		"monster_infantry",
-		"monster_gunner"
+		"monster_chick"
 };
+
+//shop item locations ngc2 
+vec3_t perk_spots[5] = {
+	{ -211, 2391, -145 },
+	{ -211, 2312, -145 },
+	{ -211, 2239, -145 },
+	{ -211, 2159, -145 },
+	{ -211, 2104, -145 }
+};
+
+//perk item placeholders ngc2
+char* perk_items[5] = {
+	//railgun blast bullet -DONE
+	"ammo_shells",
+	//Triple spread fire bullets -DONE
+	"ammo_bullets",
+	//bfg orb -DONE
+	"ammo_rockets",
+	//knockback 
+	"ammo_cells",
+	//HP boost - DONE
+	"ammo_slugs"
+};
+
+//ngc2 perk costts
+int perk_costs[5] = {
+	150,
+	300,
+	600,
+	100,
+	100
+};
+
+//ngc2 spawn perk items cmd
+void SpawnPerkItems(edict_t* ent) {
+	edict_t* perk;
+	int i;
+	for (i = 0; i < 5; i++)
+	{
+		perk = G_Spawn();
+		perk->classname = perk_items[i];
+		VectorCopy(perk_spots[i], perk->s.origin);
+		ED_CallSpawn(perk);
+
+		perk->cashCost = perk_costs[i];
+	}
+}
+
+//ngc2 set wave command so i can show it off easier in class 
+void Cmd_SetWave(edict_t*ent){
+	if (!ent)return;
+	level.wave = atoi(gi.argv(1));
+	gi.centerprintf(ent, "WAVE SET TO %i", level.wave);
+}
 
 //spawn wave cmd
 void Cmd_SpawnWave_f(edict_t* ent)
 {
+	if (!ent)return;
 	edict_t* monster;
 	int i;
 
@@ -933,7 +988,53 @@ void Cmd_SpawnWave_f(edict_t* ent)
 	}
 
 	level.wave++;
-	gi.centerprintf(ent, "WAVE %i", level.wave);
+
+	//ngc2 give pokemon / grenade, wave 5 = unlock perk shop, wave %5 = pokemon get
+	if (level.wave == 5) {
+		gi.centerprintf(ent, "WAVE %i : YOU HAVE A NEW POKEMON\n ITEM SHOP UNLOCKED! (PERKS)", level.wave); \
+		SpawnPerkItems(&g_edicts[1]);
+		Add_Ammo(&g_edicts[1], FindItem("grenades"), 1);
+	}
+	//one pok every 5 waves 
+	else if (level.wave % 5 == 0) {
+		gi.centerprintf(ent, "WAVE %i : YOU HAVE A NEW POKEMON", level.wave);
+		Add_Ammo(&g_edicts[1], FindItem("grenades"), 1);
+	}
+	else {
+		gi.centerprintf(ent, "WAVE %i", level.wave);
+	}
+}
+
+//ngc2 give cha ching! command 
+
+void Cmd_GiveCash_f(edict_t* ent)
+{
+	level.cash += 1000; 
+}
+
+void Cmd_LoseCash_f(edict_t* ent)
+{
+	level.cash -= 1000; 
+}
+
+//ngc2 perk orb fire 
+void Cmd_Orb_f(edict_t* ent)
+{
+	vec3_t forward, start; 
+
+	if (!ent->client->pers.orbPerk) {
+		return;
+	}
+
+	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+	VectorCopy(ent->s.origin, start);
+	VectorMA(start, 64, forward, start); 
+
+	fire_bfg(ent, start, forward, 200, 1, 100);
+
+	//one time use item ngc2
+	ent->client->pers.orbPerk = false;
+
 }
 
 /*
@@ -979,53 +1080,69 @@ void ClientCommand (edict_t *ent)
 	if (level.intermissiontime)
 		return;
 
-	if (Q_stricmp (cmd, "use") == 0)
-		Cmd_Use_f (ent);
-	else if (Q_stricmp (cmd, "drop") == 0)
-		Cmd_Drop_f (ent);
-	else if (Q_stricmp (cmd, "give") == 0)
-		Cmd_Give_f (ent);
-	else if (Q_stricmp (cmd, "god") == 0)
-		Cmd_God_f (ent);
-	else if (Q_stricmp (cmd, "notarget") == 0)
-		Cmd_Notarget_f (ent);
-	else if (Q_stricmp (cmd, "noclip") == 0)
-		Cmd_Noclip_f (ent);
-	else if (Q_stricmp (cmd, "inven") == 0)
-		Cmd_Inven_f (ent);
-	else if (Q_stricmp (cmd, "invnext") == 0)
-		SelectNextItem (ent, -1);
-	else if (Q_stricmp (cmd, "invprev") == 0)
-		SelectPrevItem (ent, -1);
-	else if (Q_stricmp (cmd, "invnextw") == 0)
-		SelectNextItem (ent, IT_WEAPON);
-	else if (Q_stricmp (cmd, "invprevw") == 0)
-		SelectPrevItem (ent, IT_WEAPON);
-	else if (Q_stricmp (cmd, "invnextp") == 0)
-		SelectNextItem (ent, IT_POWERUP);
-	else if (Q_stricmp (cmd, "invprevp") == 0)
-		SelectPrevItem (ent, IT_POWERUP);
-	else if (Q_stricmp (cmd, "invuse") == 0)
-		Cmd_InvUse_f (ent);
-	else if (Q_stricmp (cmd, "invdrop") == 0)
-		Cmd_InvDrop_f (ent);
-	else if (Q_stricmp (cmd, "weapprev") == 0)
-		Cmd_WeapPrev_f (ent);
-	else if (Q_stricmp (cmd, "weapnext") == 0)
-		Cmd_WeapNext_f (ent);
-	else if (Q_stricmp (cmd, "weaplast") == 0)
-		Cmd_WeapLast_f (ent);
-	else if (Q_stricmp (cmd, "kill") == 0)
-		Cmd_Kill_f (ent);
-	else if (Q_stricmp (cmd, "putaway") == 0)
-		Cmd_PutAway_f (ent);
-	else if (Q_stricmp (cmd, "wave") == 0)
-		Cmd_Wave_f (ent);
+	if (Q_stricmp(cmd, "use") == 0)
+		Cmd_Use_f(ent);
+	else if (Q_stricmp(cmd, "drop") == 0)
+		Cmd_Drop_f(ent);
+	else if (Q_stricmp(cmd, "give") == 0)
+		Cmd_Give_f(ent);
+	else if (Q_stricmp(cmd, "god") == 0)
+		Cmd_God_f(ent);
+	else if (Q_stricmp(cmd, "notarget") == 0)
+		Cmd_Notarget_f(ent);
+	else if (Q_stricmp(cmd, "noclip") == 0)
+		Cmd_Noclip_f(ent);
+	else if (Q_stricmp(cmd, "inven") == 0)
+		Cmd_Inven_f(ent);
+	else if (Q_stricmp(cmd, "invnext") == 0)
+		SelectNextItem(ent, -1);
+	else if (Q_stricmp(cmd, "invprev") == 0)
+		SelectPrevItem(ent, -1);
+	else if (Q_stricmp(cmd, "invnextw") == 0)
+		SelectNextItem(ent, IT_WEAPON);
+	else if (Q_stricmp(cmd, "invprevw") == 0)
+		SelectPrevItem(ent, IT_WEAPON);
+	else if (Q_stricmp(cmd, "invnextp") == 0)
+		SelectNextItem(ent, IT_POWERUP);
+	else if (Q_stricmp(cmd, "invprevp") == 0)
+		SelectPrevItem(ent, IT_POWERUP);
+	else if (Q_stricmp(cmd, "invuse") == 0)
+		Cmd_InvUse_f(ent);
+	else if (Q_stricmp(cmd, "invdrop") == 0)
+		Cmd_InvDrop_f(ent);
+	else if (Q_stricmp(cmd, "weapprev") == 0)
+		Cmd_WeapPrev_f(ent);
+	else if (Q_stricmp(cmd, "weapnext") == 0)
+		Cmd_WeapNext_f(ent);
+	else if (Q_stricmp(cmd, "weaplast") == 0)
+		Cmd_WeapLast_f(ent);
+	else if (Q_stricmp(cmd, "kill") == 0)
+		Cmd_Kill_f(ent);
+	else if (Q_stricmp(cmd, "putaway") == 0)
+		Cmd_PutAway_f(ent);
+	else if (Q_stricmp(cmd, "wave") == 0)
+		Cmd_Wave_f(ent);
 	else if (Q_stricmp(cmd, "playerlist") == 0)
 		Cmd_PlayerList_f(ent);
 	//ngc2 spawn wave cmd
-	else if (Q_stricmp(cmd, "spawnwave") == 0)      
+	else if (Q_stricmp(cmd, "spawnwave") == 0)
 		Cmd_SpawnWave_f(ent);
+	else if (Q_stricmp(cmd, "givecash") == 0)
+		Cmd_GiveCash_f(ent);
+	else if (Q_stricmp(cmd, "losecash") == 0)
+		Cmd_LoseCash_f(ent);
+	else if (Q_stricmp(cmd, "perkrail") == 0)
+		ent->client->pers.railPerk = true;
+	else if (Q_stricmp(cmd, "perkspread") == 0)
+		ent->client->pers.trippleSpreadPerk = true;
+	else if (Q_stricmp(cmd, "perkorb") == 0)
+		ent->client->pers.orbPerk = true;
+	else if (Q_stricmp(cmd, "orbfire") == 0)
+		Cmd_Orb_f(ent);
+	else if (Q_stricmp(cmd, "knockbackperk") == 0)
+		ent->client->pers.knockbackperk = true;
+	else if (Q_stricmp(cmd, "setwave") == 0)
+		Cmd_SetWave(ent); 
 	else	// anything that doesn't match a command will be a chat
 		Cmd_Say_f (ent, false, true);
 }

@@ -486,6 +486,36 @@ qboolean Pickup_Ammo (edict_t *ent, edict_t *other)
 	int			count;
 	qboolean	weapon;
 
+	//ngc2 railgun fire perk
+	if (ent->cashCost > 0 && ent->item->tag == AMMO_SHELLS) {
+		other->client->pers.railPerk = true;
+		return true; 
+	}
+
+	//ngc2 tripple shot perk 
+	if(ent->cashCost > 0 && ent->item->tag == AMMO_BULLETS) {
+		other->client->pers.trippleSpreadPerk = true;
+		return true; 
+	}
+
+	//ngc2 bfg orb perk 
+	if(ent->cashCost > 0 && ent->item->tag == AMMO_ROCKETS) {
+		other->client->pers.orbPerk = true;
+		return true; 
+	}
+
+	//ngc2 hp boost perk 
+	if(ent->cashCost > 0 && ent->item->tag == AMMO_SLUGS) {
+		other->max_health += 300;
+		other->health += 400;
+	}
+
+	//ngc2 bouncy bolts 
+	if (ent->cashCost > 0 && ent->item->tag == AMMO_CELLS) {
+		other->client->pers.knockbackperk = true;
+		return true;
+	}
+
 	weapon = (ent->item->flags & IT_WEAPON);
 	if ( (weapon) && ( (int)dmflags->value & DF_INFINITE_AMMO ) )
 		count = 1000;
@@ -758,6 +788,24 @@ void Drop_PowerArmor (edict_t *ent, gitem_t *item)
 Touch_Item
 ===============
 */
+
+// ngc2 perk item names for the shop.
+char *perkName (edict_t *ent)
+{
+	if (ent->item->tag == AMMO_SHELLS)
+		return "Railgun Attachment";
+	else if (ent->item->tag == AMMO_BULLETS)
+		return "Tripple Spread Attachment";
+	else if (ent->item->tag == AMMO_ROCKETS)
+		return "Plasma Turret";
+	else if (ent->item->tag == AMMO_CELLS)
+		return "Rubber Bullets"; 
+	else if (ent->item->tag == AMMO_SLUGS)
+		return "HP Boost";
+	else
+		return "Unknown Perk";
+}
+
 void Touch_Item (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	qboolean	taken;
@@ -769,10 +817,29 @@ void Touch_Item (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf
 	if (!ent->item->pickup)
 		return;		// not a grabbable item?
 
+
+	//ngc2 perk items need to cost cash (copied from trigger key use func trigger.cpp) 
+	if (ent->cashCost > 0 && level.cash < ent-> cashCost)
+	{
+		if (level.time < ent->touch_debounce_time)
+			return;
+		ent->touch_debounce_time = level.time + 5.0;
+		gi.centerprintf(other, "%s costs $%i\n You have $%i", perkName(ent), ent->cashCost, level.cash);
+		gi.sound(other, CHAN_AUTO, gi.soundindex("misc/keytry.wav"), 1, ATTN_NORM, 0);
+		return;
+	}
+
 	taken = ent->item->pickup(ent, other);
 
 	if (taken)
 	{
+
+		//ngc2 perk item 
+		if (ent->cashCost > 0)
+		{
+			level.cash -= ent->cashCost;
+			gi.centerprintf(other, "You bought %s for $%i\n You have $%i", perkName(ent), ent->cashCost, level.cash);
+		}
 		// flash the screen
 		other->client->bonus_alpha = 0.25;	
 

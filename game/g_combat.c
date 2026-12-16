@@ -102,6 +102,10 @@ void Killed (edict_t *targ, edict_t *inflictor, edict_t *attacker, int damage, v
 		if (!(targ->monsterinfo.aiflags & AI_GOOD_GUY))
 		{
 			level.killed_monsters++;
+
+			//ngc2 increase cash 
+			level.cash += 10; 
+
 			if (coop->value && attacker->client)
 				attacker->client->resp.score++;
 			// medics won't heal monsters that they kill themselves
@@ -421,6 +425,11 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 // bonus damage for suprising a monster
 	if (!(dflags & DAMAGE_RADIUS) && (targ->svflags & SVF_MONSTER) && (attacker->client) && (!targ->enemy) && (targ->health > 0))
 		damage *= 2;
+	
+	//ngc2 knockback perk 
+	if (attacker->client && attacker->client->pers.knockbackperk && (targ->svflags & SVF_MONSTER)) {
+		knockback *= 1000;
+	}
 
 	if (targ->flags & FL_NO_KNOCKBACK)
 		knockback = 0;
